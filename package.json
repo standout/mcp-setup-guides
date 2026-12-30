@@ -8,8 +8,7 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "npm run build && node --test",
-    "prepare-pages": "npm test && node scripts/prepare-pages.mjs"
+    "test": "npm run build && node --test"
   },
   "dependencies": {
     "markdown-it": "15.3.0"

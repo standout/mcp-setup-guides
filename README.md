@@ -47,6 +47,6 @@ npm test
 npm run build
 ```
 
-Edit both Swedish and English versions in `guides/{locale}/{provider}.md`; those files are the only content source. The build outputs equivalent Markdown and HTML into `dist/v1/`, with a static index and local assets. GitHub Pages publishes the generated `docs/` directory on the default branch. Run `npm run prepare-pages` before committing a guide change; this tests and copies the generated artifact to `docs/`. Do not edit the generated files directly. The optional GitHub Actions workflow in `examples/pages.yml` can replace branch-based publishing when workflow administration is available. The versioned URLs and the four placeholder names constitute the integration contract; incompatible changes should use a new version path.
+Edit both Swedish and English versions in `guides/{locale}/{provider}.md`; those files are the only content source. The build outputs equivalent Markdown and HTML into `dist/v1/`, with a static index and local assets. GitHub Actions runs tests and builds the static artifact on each pull request and push. On the main branch it uploads the artifact and deploys it to GitHub Pages; generated files are not committed. The Pages source is configured to GitHub Actions. The versioned URLs and the four placeholder names constitute the integration contract; incompatible changes should use a new version path.
 
 When provider instructions change, verify the linked official documentation and update the two language versions together. Keep the provider's end-user and administrator setup distinct.

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Anslut {{product_name}} till Claude</title>
+  <link rel="stylesheet" href="../../assets/guide.css">
+  <script src="../../assets/guide.js" defer></script>
+</head>
+<body>
+  <header><a href="../../index.html">MCP Setup Guides</a></header>
+  <main>
+    <p id="guide-status" role="status" hidden></p>
+    <noscript><p>Aktivera JavaScript för att fylla i tjänstens värden.</p></noscript>
+    <h1>Anslut {{product_name}} till Claude</h1>
+<p>Anslut {{product_name}} med serveradressen nedan. Anslutningen körs i molnet och använder ditt eget konto. Du behöver inte installera någon lokal MCP-server.</p>
+<pre><code class="language-text">{{mcp_url}}
+</code></pre>
+<p>Följ stegen för att lägga till en egen fjärranslutning med URL. Guiden förutsätter att din server använder OAuth och stöder den automatiska upptäckt och registrering som AI-klienten kräver.</p>
+<h2>Förbered ditt konto</h2>
+<p>Öppna <a data-guide-href="app_url">{{product_name}}</a> och kontrollera att du har åtkomst till {{service_name}} och kan logga in och godkänna anslutningen.</p>
+<h2>Kontokrav</h2>
+<p>Claude dokumenterar egna fjärranslutningar för Free, Pro, Max, Ultra, Team och Enterprise. Free är begränsat till en egen anslutning. Använd webbläsaren för installationen; webbanslutningen når servern från Claudes moln även när du senare använder Claude Desktop.</p>
+<h2>Anslut på eget konto</h2>
+<ol>
+<li>Logga in på <a href="https://claude.ai">Claude</a> och öppna <strong>Customize → Connectors</strong>.</li>
+<li>Välj <strong>Add → Custom → Web</strong>.</li>
+<li>Ange <code>{{product_name}}</code> som namn och <code>{{mcp_url}}</code> som serveradress. Fortsätt till autentiseringsinställningarna.</li>
+<li>Välj <strong>Sign in now</strong> för inloggning. Under <strong>OAuth client</strong> väljer du <strong>Register automatically</strong>. Använd detta alternativ om servern stöder automatisk klientregistrering.</li>
+<li>Lägg till anslutningen och slutför inloggningen hos {{product_name}}. Följ det vanliga OAuth-inloggningsflödet.</li>
+<li>I en konversation öppnar du plusmenyn och aktiverar anslutningen under anslutningarna om den inte redan är aktiv.</li>
+</ol>
+<h2>Team och Enterprise</h2>
+<h3>För ägaren</h3>
+<ol>
+<li>En <strong>Owner</strong> eller <strong>Primary Owner</strong> öppnar organisationens inställningar och sidan för anslutningar.</li>
+<li>Lägg till en egen webbanslutning med samma namn, URL och automatiska OAuth-registrering som ovan.</li>
+<li>Gör anslutningen tillgänglig för organisationen och kontrollera eventuella begränsningar för verktyg.</li>
+</ol>
+<h3>För medlemmen</h3>
+<p>Öppna dina anslutningar i Claude, välj den som ägaren har lagt till och logga in hos {{product_name}}. Skapa inte en dubblett. Aktivera anslutningen i konversationen vid behov.</p>
+<p>Att dela anslutningen gör den tillgänglig för teamet. Varje medlem loggar ändå in och godkänner sin egen åtkomst. Delningen ger inte automatiskt åtkomst via administratörens konto.</p>
+<h2>Kontrollera att anslutningen fungerar</h2>
+<ol>
+<li>Slutför inloggningen och granska de begärda behörigheterna på tjänstens inloggningssida. Återvänd till AI-klienten. Att verktyg syns betyder inte i sig att du är inloggad.</li>
+<li>Öppna en ny konversation med anslutningen eller agenten aktiverad och välj ett lämpligt läsverktyg. Be till exempel om en liten uppgift från {{service_name}} utan att ändra någonting.</li>
+<li>Kontrollera att resultatet stämmer med förväntade uppgifter och konto. Godkänn inte en skrivåtgärd bara för att testa anslutningen.</li>
+</ol>
+<h2>Om något inte fungerar</h2>
+<ul>
+<li><strong>Anslutningen saknas:</strong> kontrollera att du har lagt till rätt serveradress och aktiverat anslutningen i konversationen. I ett team kan administratören först behöva göra den tillgänglig.</li>
+<li><strong>Verktyg syns, men inloggning krävs:</strong> anslut på nytt via AI-klientens inloggningsflöde och godkänn åtkomsten.</li>
+<li><strong>Oväntade eller otillgängliga uppgifter:</strong> öppna <a data-guide-href="app_url">{{product_name}}</a> och kontrollera konto och behörigheter. Anslut vid behov på nytt med rätt konto.</li>
+<li><strong>Du saknar rätt meny eller behörighet:</strong> kontrollera AI-klientens aktuella kontokrav och be din administratör kontrollera åtkomst och tillåtna verktyg.</li>
+</ul>
+<p>Klistra aldrig in lösenord, inloggningslänkar eller åtkomsttoken i AI-chatten. Slutför inloggningen på den avsedda inloggningssidan.</p>
+<h2>Källor</h2>
+<ul>
+<li><a href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp">Claude: custom connectors</a></li>
+<li><a href="https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities">Claude: connectors and permissions</a></li>
+</ul>
+
+  </main>
+  <footer><a href="claude.md">Markdown</a></footer>
+</body>
+</html>

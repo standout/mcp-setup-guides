@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Connect {{product_name}} to Microsoft 365 Copilot</title>
+  <link rel="stylesheet" href="../../assets/guide.css">
+  <script src="../../assets/guide.js" defer></script>
+</head>
+<body>
+  <header><a href="../../index.html">MCP Setup Guides</a></header>
+  <main>
+    <p id="guide-status" role="status" hidden></p>
+    <noscript><p>Enable JavaScript to fill in the service details.</p></noscript>
+    <h1>Connect {{product_name}} to Microsoft 365 Copilot</h1>
+<p>Connect {{product_name}} using the server address below. The connection runs in the cloud and uses your own account. You do not need to install a local MCP server.</p>
+<pre><code class="language-text">{{mcp_url}}
+</code></pre>
+<p>Follow the steps to add a custom remote MCP connection by URL. This guide assumes your server uses OAuth and supports the automatic discovery and registration required by the AI client.</p>
+<h2>Prepare your account</h2>
+<p>Open <a data-guide-href="app_url">{{product_name}}</a> and check that you have access to {{service_name}} and are ready to authenticate and authorize the connection.</p>
+<h2>Account requirements</h2>
+<p>This guide covers Microsoft 365 Copilot with an agent created in Copilot Studio. You need a work or school account, access to a Copilot Studio environment, and permission to create an agent. Your organization's licenses, capacity, and admin policies determine who can use it.</p>
+<p>Your own account here means your individual organizational account. This guide does not describe installation on a personal consumer account or in GitHub Copilot. If your organization already has a {{product_name}} agent, go directly to the member instructions.</p>
+<h2>Create and connect your agent</h2>
+<ol>
+<li>Open <a href="https://copilotstudio.microsoft.com">Copilot Studio</a>, select the correct environment, and create an agent named <code>{{product_name}}</code>.</li>
+<li>Open the agent's tools and choose <strong>Tools → Add a tool → New tool → Model Context Protocol</strong>.</li>
+<li>Enter <code>{{product_name}}</code> as the server name and <code>{{mcp_url}}</code> as the server URL. Describe the server as access to {{service_name}}.</li>
+<li>Choose <strong>OAuth 2.0</strong> and <strong>Dynamic discovery</strong>. Create the connection and continue. This requires a server that supports dynamic OAuth discovery and registration.</li>
+<li>Create a connection, sign in to {{product_name}}, and add the MCP tool to the agent.</li>
+<li>Check tool authentication: choose <strong>End user</strong> so each person uses their own account. Do not use the maker's shared sign-in for end-user access.</li>
+<li>Try the agent in Copilot Studio's test panel using the verification prompt below.</li>
+</ol>
+<h2>Use the agent on your own account</h2>
+<ol>
+<li>Publish the agent at least once.</li>
+<li>Open channel settings for Teams and Microsoft Copilot. Enable the option to make the agent available in Microsoft Copilot, then add the channel.</li>
+<li>Use the channel's installation option to install the agent for yourself.</li>
+<li>Open Microsoft 365 Copilot, select the agent, and complete your own {{product_name}} sign-in when prompted.</li>
+</ol>
+<h2>Share with your team or organization</h2>
+<h3>For the maker and administrator</h3>
+<ol>
+<li>Give the intended users or groups access to the agent.</li>
+<li>Open the channel's <strong>Availability options</strong>. Share with authorized users through an installation link or the option for teammates and shared users.</li>
+<li>For wider distribution, choose the organization-wide option and submit the agent for internal administrator review.</li>
+</ol>
+<p>Publishing an agent does not automatically give everyone access. Both sharing and organizational app policies must allow the user. Distribution stays within your organization and does not require {{product_name}} to be listed in Microsoft's public marketplace.</p>
+<h3>For the member</h3>
+<p>Install the agent using the link or your organization's internal agent catalog. Open the agent in Microsoft 365 Copilot and connect your own {{product_name}} account when prompted.</p>
+<p>Sharing the connection makes it available to the team. Each member still signs in and authorizes their own access. Sharing a connection does not automatically share an administrator's access.</p>
+<h2>Check the connection</h2>
+<ol>
+<li>Complete sign-in and review the requested permissions on the service's authentication page. Return to the AI client. Seeing a list of tools does not by itself mean you are signed in.</li>
+<li>Open a new conversation with the connection or agent enabled and choose an appropriate read-only tool. For example, ask it to retrieve a small piece of information from {{service_name}} without changing anything.</li>
+<li>Check that the result matches the expected data and account. Do not approve a write operation just to test the connection.</li>
+</ol>
+<h2>Troubleshooting</h2>
+<ul>
+<li><strong>Connection missing:</strong> check that you added the correct server URL and enabled the connection in the conversation. In a team, your administrator may need to make it available first.</li>
+<li><strong>Tools are visible, but sign-in is required:</strong> reconnect through the AI client's authentication flow and complete the required authorization.</li>
+<li><strong>Unexpected or unavailable data:</strong> open <a data-guide-href="app_url">{{product_name}}</a> and check the account and permissions. If needed, reconnect using the correct account.</li>
+<li><strong>Menu or permission missing:</strong> check the AI client's current account requirements and ask your administrator to review access and allowed tools.</li>
+</ul>
+<p>Never paste passwords, sign-in links, or access tokens into an AI chat. Complete authentication on the designated sign-in page.</p>
+<h2>Sources</h2>
+<ul>
+<li><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/mcp-add-existing-server-to-agent">Microsoft: connect an existing MCP server</a></li>
+<li><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/copilot-plugins-enable-admin">Microsoft: tools and end-user authentication</a></li>
+<li><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/publication-add-bot-to-microsoft-teams">Microsoft: publish and share in Microsoft 365</a></li>
+</ul>
+
+  </main>
+  <footer><a href="copilot.md">Markdown</a></footer>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "name": "mcp-setup-guides",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "npm run build && node --test",
+    "prepare-pages": "npm test && node scripts/prepare-pages.mjs"
+  },
+  "dependencies": {
+    "markdown-it": "15.3.0"
+  },
+  "devDependencies": {
+    "jsdom": "31.3.0"
+  }
+}

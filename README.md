@@ -50,3 +50,14 @@ npm run build
 Edit both Swedish and English versions in `guides/{locale}/{provider}.md`; those files are the only content source. The build outputs equivalent Markdown and HTML into `dist/v1/`, with a static index and local assets. GitHub Actions runs tests and builds the static artifact on each pull request and push. On the main branch it uploads the artifact and deploys it to GitHub Pages; generated files are not committed. The Pages source is configured to GitHub Actions. The versioned URLs and the four placeholder names constitute the integration contract; incompatible changes should use a new version path.
 
 When provider instructions change, verify the linked official documentation and update the two language versions together. Keep the provider's end-user and administrator setup distinct.
+
+## Contributing
+
+Help keep the guides useful as AI clients change. From any HTML guide, use **Suggest an edit** to propose a change to that exact Markdown source, or **Report an issue** for a step that needs attention. Contributions to both language versions are particularly welcome.
+
+- Check the current provider's official documentation and verify the steps.
+- Edit the Markdown source, not generated HTML; keep the four placeholders and their escaping rules intact.
+- Use only fictional examples. Never include credentials, private URLs or customer information.
+- Run `npm ci --ignore-scripts` and `npm test` before opening a pull request.
+
+The shared HTML shell and styles live in `scripts/build.mjs` and `assets/guide.css`. The Standout palette and white wordmark come from [Standout's website](https://www.standout.se/); Outfit is distributed under the [SIL Open Font License](assets/OFL-Outfit.txt), and the GitHub mark is from [Primer Octicons](https://github.com/primer/octicons), with its [MIT license](assets/LICENSE-Octicons.txt). These assets are served locally with the built site. The Markdown endpoints are unchanged.

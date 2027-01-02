@@ -2,6 +2,12 @@
 
 Reusable Swedish and English instructions for adding a remote OAuth MCP server to ChatGPT, Claude, Microsoft 365 Copilot, Cursor or Grok. The guides cover individual installation, organizational sharing, authentication and safe read-only verification. They do not describe service-specific account creation, licensing, data models or permissions.
 
+## License
+
+The project's original code and guides are available under the [MIT License](LICENSE), including for commercial use and modification. Standout's logos and brand identifiers are excluded; see [license scope and brand permissions](LICENSE-SCOPE.txt). Third-party materials retain their own licenses. The published build includes both notices, and redistributions must retain the applicable notices.
+
+Contributions intentionally submitted for inclusion in the project are licensed under the same MIT terms for code and guides; contributors retain copyright in their own contributions.
+
 ## Published formats (v1)
 
 Base URL: https://standout.github.io/mcp-setup-guides/

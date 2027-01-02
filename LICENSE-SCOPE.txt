@@ -1,0 +1,41 @@
+License scope and brand assets
+==============================
+
+The MIT License in LICENSE applies to this project's original source code,
+build scripts, tests, stylesheets and documentation, including the Markdown
+guide templates and the generated HTML and Markdown. It does not license
+the brand assets or third-party materials identified below.
+
+Standout branding
+-----------------
+
+The Standout name, logos, wordmarks and other brand identifiers, including
+assets/standout-logo-color.svg and assets/standout-logo-white.svg and copies
+of those files in generated output, are excluded from the MIT License.
+Standout AB reserves its rights in those materials.
+
+Standout permits use of the unmodified logo variants included in this
+repository to identify the original project and for local development,
+testing, and forks used to prepare and submit contributions to this project.
+Separate permission is required to use the Standout branding as the branding
+of an independent product, service or public deployment. Do not imply that
+a fork, modified guide or other service is operated, sponsored or endorsed
+by Standout. This notice does not restrict lawful descriptive references or
+other uses permitted by applicable law.
+
+Third-party material
+--------------------
+
+- assets/outfit-latin-variable.woff2: SIL Open Font License 1.1; see
+  assets/OFL-Outfit.txt.
+- assets/github-mark.svg: Primer Octicons, under its own MIT License; see
+  assets/LICENSE-Octicons.txt. GitHub trademarks remain subject to GitHub's
+  applicable trademark rights.
+- Third-party names, marks and linked material belong to their respective
+  rights holders. Their inclusion or reference does not grant trademark
+  rights or relicense third-party material.
+- Dependencies retain their respective licenses.
+
+When redistributing MIT-licensed code or guides, retain the copyright and
+license notice as required by LICENSE. Third-party notices and terms apply
+to the corresponding materials.

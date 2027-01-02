@@ -11,6 +11,9 @@ await mkdir(new URL("assets/", output), { recursive: true });
 for (const filename of ["guide.js", "guide.css", "outfit-latin-variable.woff2", "standout-logo-color.svg", "standout-logo-white.svg", "github-mark.svg", "OFL-Outfit.txt", "LICENSE-Octicons.txt"]) {
   await copyFile(new URL("../assets/" + filename, import.meta.url), new URL("assets/" + filename, output));
 }
+for (const filename of ["LICENSE", "LICENSE-SCOPE.txt"]) {
+  await copyFile(new URL("../" + filename, import.meta.url), new URL(filename, output));
+}
 const repo = "https://github.com/standout/mcp-setup-guides";
 const footer = (lang, prefix, provider) => {
   const sv = lang === "sv";
@@ -28,6 +31,7 @@ const footer = (lang, prefix, provider) => {
       <div class="footer-meta">
         <a class="github-link" href="${repo}"><img src="${prefix}assets/github-mark.svg" width="24" height="24" alt=""> <span>GitHub</span></a>
         ${provider ? `<a href="${provider}.md">Markdown</a>` : ""}
+        <a href="${prefix}LICENSE-SCOPE.txt">${sv ? "Licens" : "License"}</a>
         <a class="standout-link" href="https://www.standout.se/"><picture><source media="(prefers-color-scheme: dark)" srcset="${prefix}assets/standout-logo-white.svg"><img src="${prefix}assets/standout-logo-color.svg" width="148" height="36" alt="Standout"></picture></a>
       </div>
     </div>

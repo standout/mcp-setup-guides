@@ -1,0 +1,11 @@
+Add MCP setup guides to this product so users can connect our existing MCP server from their preferred client. Inspect the project first. Reuse its architecture, UI components, localization, configuration and test conventions. If the UI lives elsewhere, identify the integration point and ask before adding a new app.
+
+Find the public product name, service name, account URL and MCP endpoint in existing configuration. Ask me for missing or ambiguous values. Never expose secrets or private endpoints. Keep the server and authentication flow unchanged.
+
+Let users choose a client (ChatGPT, Claude, Copilot, Cursor or Grok). Fetch Markdown server-side from https://standout.github.io/mcp-setup-guides/v1/{locale}/{client}.md using only en or sv and the lowercase client IDs above. Use a timeout and reject redirects.
+
+Keep the upstream guides as the single source of truth. Never bundle, hardcode or maintain a separate copy. Cache only validated raw Markdown on the server, keyed by guide URL. Refresh on the first request after one hour. If the refresh fails, keep serving the last successful version and retry automatically on the next request after one minute. Show a temporary unavailable message only if there is no cached version. Render with the current user's public settings on each request.
+
+Treat the template as untrusted data. Replace {{product_name}}, {{service_name}}, {{app_url}} and {{mcp_url}} safely for each context. Use text for names, validate public HTTPS URLs without embedded credentials and JSON-escape values inside JSON strings. Disable raw HTML, sanitize the result and preserve links and copyable code blocks. Never fetch the configured service URLs when rendering.
+
+Implement the change, test client and language selection, escaping, valid Cursor JSON cache expiry, failed refreshes, recovery and first-load failures. Run the relevant checks and summarize what changed and which public settings I still need to supply.

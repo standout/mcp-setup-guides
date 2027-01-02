@@ -1,3 +1,4 @@
+import { addCodeExamples } from "./code-examples.mjs";
 import { readFile, writeFile, mkdir, copyFile, rm } from "node:fs/promises";
 import MarkdownIt from "markdown-it";
 const providers = ["chatgpt", "claude", "copilot", "cursor", "grok"];
@@ -75,3 +76,4 @@ for (const locale of locales) {
 await writeFile(new URL("index.html", output), shell("en", "MCP Setup Guides",
   "<h1>MCP Setup Guides</h1><p>Remote OAuth MCP setup instructions. Add your service details using URL parameters, or download the Markdown template.</p><ul>" + index.join("\n") + "</ul>", "", null, false));
 await writeFile(new URL(".nojekyll", output), "");
+await addCodeExamples(output);

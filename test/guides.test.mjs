@@ -92,3 +92,18 @@ test("Standout uses the original three symbol colors in both logo variants", asy
   assert.deepEqual(colors(dark), ["170,46,59", "228,35,55", "255,255,255", "95,61,65"]);
   assert.equal(dark, light.replaceAll("fill:rgb(29,28,28);", "fill:rgb(255,255,255);"));
 });
+
+test("The published site includes the project license and brand scope", async () => {
+  for (const filename of ["LICENSE", "LICENSE-SCOPE.txt"]) {
+    const source = await readFile(new URL("../" + filename, import.meta.url), "utf8");
+    const exported = await readFile(new URL("../dist/" + filename, import.meta.url), "utf8");
+    assert.equal(exported, source);
+  }
+  for (const locale of locales) for (const provider of providers) {
+    const { document } = (await load(locale, provider, fixture)).window;
+    const link = document.querySelector('footer a[href="../../LICENSE-SCOPE.txt"]');
+    assert.equal(link.textContent, locale === "sv" ? "Licens" : "License");
+  }
+  const doc = new JSDOM(await readFile(new URL("../dist/index.html", import.meta.url), "utf8")).window.document;
+  assert.equal(doc.querySelector('footer a[href="LICENSE-SCOPE.txt"]').textContent, "License");
+});

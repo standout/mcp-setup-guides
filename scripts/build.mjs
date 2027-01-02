@@ -1,5 +1,6 @@
 import { readFile, writeFile, mkdir, copyFile, rm } from "node:fs/promises";
 import MarkdownIt from "markdown-it";
+import { linkBuilder, productLanding } from "./link-pages.mjs";
 const providers = ["chatgpt", "claude", "copilot", "cursor", "grok"];
 const locales = ["en", "sv"];
 const md = new MarkdownIt({ html: false, linkify: false });
@@ -33,7 +34,7 @@ const footer = (lang, prefix, provider) => {
     </div>
   </footer>`;
 };
-const shell = (lang, title, body, prefix, provider = null, script = true) => `<!doctype html>
+const shell = (lang, title, body, prefix, provider = null, script = true, linkPage = false) => `<!doctype html>
 <html lang="${lang}">
 <head>
   <meta charset="utf-8">
@@ -43,6 +44,7 @@ const shell = (lang, title, body, prefix, provider = null, script = true) => `<!
   <title>${escape(title)}</title>
   <link rel="stylesheet" href="${prefix}assets/guide.css">
   ${script ? `<script src="${prefix}assets/guide.js" defer></script>` : ""}
+  ${linkPage ? `<link rel="stylesheet" href="${prefix}assets/link-builder.css"><script src="${prefix}assets/link-builder.js" defer></script>` : ""}
 </head>
 <body>
   <header class="site-header"><div class="header-inner"><a href="${prefix}index.html">MCP Setup Guides</a></div></header>
@@ -55,10 +57,16 @@ const shell = (lang, title, body, prefix, provider = null, script = true) => `<!
 </body>
 </html>
 `.replace(/^[ \t]+$/gm, "");
+for (const filename of ["link-builder.js", "link-builder.css"]) {
+  await copyFile(new URL("../assets/" + filename, import.meta.url), new URL("assets/" + filename, output));
+}
 const index = [];
 for (const locale of locales) {
   const dir = new URL("v1/" + locale + "/", output);
   await mkdir(dir, { recursive: true });
+  await writeFile(new URL("index.html", dir), shell(locale,
+    locale === "sv" ? "Kom igång med {{product_name}}" : "Get started with {{product_name}}",
+    productLanding(locale), "../../", null, true, true));
   for (const provider of providers) {
     const source = await readFile(new URL(`../guides/${locale}/${provider}.md`, import.meta.url), "utf8");
     // Parse only trusted sources, replacing exactly the app URL destination.
@@ -73,5 +81,5 @@ for (const locale of locales) {
   }
 }
 await writeFile(new URL("index.html", output), shell("en", "MCP Setup Guides",
-  "<h1>MCP Setup Guides</h1><p>Remote OAuth MCP setup instructions. Add your service details using URL parameters, or download the Markdown template.</p><ul>" + index.join("\n") + "</ul>", "", null, false));
+  "<h1>MCP Setup Guides</h1><p>Remote OAuth MCP setup instructions. Add your service details using URL parameters, or download the Markdown template.</p>" + linkBuilder + "<ul>" + index.join("\n") + "</ul>", "", null, true, true));
 await writeFile(new URL(".nojekyll", output), "");

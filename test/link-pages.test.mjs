@@ -108,3 +108,42 @@ test("Copy action uses clipboard and handles unavailable clipboard", async () =>
   assert.match(doc.querySelector("#link-status").textContent, /Link selected/);
   dom.window.close();
 });
+
+test("Builder and landing only forward URLs whose normalized length is valid at the destination", async () => {
+  const prefix = "https://example.com/";
+  const atLimit = prefix + "å".repeat(338);
+  const tooLong = prefix + "å".repeat(400);
+  const normalized = new URL(atLimit).href;
+  assert.equal(normalized.length, 2048);
+  assert.ok(tooLong.length < 2048);
+  assert.ok(new URL(tooLong).href.length > 2048);
+
+  const builder = await load("index.html");
+  const document = builder.window.document;
+  update(builder, "destination", "chatgpt");
+  update(builder, "mcp_url", tooLong);
+  assert.equal(document.querySelector("#generated-link").value, "");
+  assert.equal(document.querySelector("#copy-link").disabled, true);
+  assert.equal(document.querySelector("#open-link").hasAttribute("href"), false);
+  update(builder, "mcp_url", atLimit);
+  const direct = paramsOf(document.querySelector("#generated-link").value);
+  assert.equal(direct.mcp_url, normalized);
+  const guide = await load("v1/en/chatgpt.html", direct);
+  assert.equal(guide.window.document.querySelector("#guide-status").hidden, true);
+  assert.ok(guide.window.document.querySelector("pre").textContent.includes(normalized));
+  builder.window.close();
+  guide.window.close();
+
+  const landing = await load("v1/sv/index.html", { ...sample, app_url: tooLong, mcp_url: atLimit });
+  const doc = landing.window.document;
+  assert.match(doc.querySelector("#guide-status").textContent, /app_url/);
+  const forwarded = paramsOf(doc.querySelector("[data-client=chatgpt]").href);
+  assert.equal(forwarded.app_url, undefined);
+  assert.equal(forwarded.mcp_url, normalized);
+  const chosen = await load("v1/sv/chatgpt.html", forwarded);
+  assert.match(chosen.window.document.querySelector("#guide-status").textContent, /app_url/);
+  assert.doesNotMatch(chosen.window.document.querySelector("#guide-status").textContent, /mcp_url/);
+  assert.ok(chosen.window.document.querySelector("pre").textContent.includes(normalized));
+  landing.window.close();
+  chosen.window.close();
+});

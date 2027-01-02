@@ -22,7 +22,8 @@ function readGuideParameters(params, swedish) {
       try {
         const url = new URL(input);
         if (!input.startsWith("https://") || url.protocol !== "https:" ||
-            !url.hostname || url.username || url.password || input.includes("\\")) {
+            !url.hostname || url.username || url.password || input.includes("\\") ||
+            url.href.length > 2048) {
           throw new Error("Invalid URL");
         }
         values[key] = url.href;

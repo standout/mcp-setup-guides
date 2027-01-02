@@ -1,0 +1,51 @@
+name: Embedded guide examples
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: examples-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  examples:
+    name: Example (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [node, python, ruby, rust]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - if: matrix.language == 'node'
+        run: npm install --no-save --no-package-lock --ignore-scripts dompurify
+      - if: matrix.language == 'python'
+        run: |
+          python -m venv "$RUNNER_TEMP/guide-venv"
+          "$RUNNER_TEMP/guide-venv/bin/pip" install requests markdown-it-py beautifulsoup4 nh3
+          echo "EXAMPLE_PYTHON=$RUNNER_TEMP/guide-venv/bin/python" >> "$GITHUB_ENV"
+      - if: matrix.language == 'ruby'
+        run: gem install --user-install redcarpet nokogiri sanitize
+      - if: matrix.language == 'rust'
+        run: |
+          cargo init --bin --name check-guide "$RUNNER_TEMP/check-guide"
+          cp examples/guide.rs "$RUNNER_TEMP/check-guide/src/guide.rs"
+          cp example-tests/check.rs "$RUNNER_TEMP/check-guide/src/main.rs"
+          cd "$RUNNER_TEMP/check-guide"
+          cargo add pulldown-cmark regex serde_json url ammonia
+          cargo add reqwest --features blocking
+          cargo build
+          echo "EXAMPLE_RUST_BINARY=$RUNNER_TEMP/check-guide/target/debug/check-guide" >> "$GITHUB_ENV"
+      - run: node example-tests/check.mjs ${{ matrix.language }}

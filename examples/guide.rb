@@ -1,4 +1,3 @@
-# Ruby 3.2+: gem install redcarpet nokogiri sanitize
 require "json"
 require "net/http"
 require "uri"
@@ -44,17 +43,40 @@ def render_guide(template, values)
   Sanitize.fragment(fragment.to_html, Sanitize::Config::RELAXED)
 end
 
-if $PROGRAM_NAME == __FILE__
-  # Fetch on the server; cache a successful template before rendering.
-  uri = URI(TEMPLATE_URL)
-  response = Net::HTTP.start(uri.host, uri.port, use_ssl: true,
-                             open_timeout: 5, read_timeout: 5) { |http| http.get(uri.request_uri) }
-  raise "Guide unavailable" unless response.is_a?(Net::HTTPOK)
+class GuideCache
+  def initialize
+    @lock = Mutex.new
+  end
 
-  puts render_guide(response.body.force_encoding("UTF-8"), {
-    "product_name" => "Example MCP",
-    "service_name" => "Example",
-    "app_url" => "https://example.com/account",
-    "mcp_url" => "https://example.com/mcp"
-  })
+  def get(clock = -> { Process.clock_gettime(Process::CLOCK_MONOTONIC) })
+    @lock.synchronize do
+      if !@retry_at || clock.call >= @retry_at
+        begin
+          text = yield
+          unless text.valid_encoding? && text.start_with?("# ") && text.include?("{{mcp_url}}")
+            raise "Invalid guide"
+          end
+          @template = text.freeze
+          @retry_at = clock.call + 3600
+        rescue StandardError
+          @retry_at = clock.call + 60
+        end
+      end
+      @template
+    end
+  end
+end
+
+GUIDE_CACHE = GuideCache.new
+
+def fetch_guide(values)
+  template = GUIDE_CACHE.get do
+    uri = URI(TEMPLATE_URL)
+    response = Net::HTTP.start(uri.host, uri.port, use_ssl: true,
+                               open_timeout: 5, read_timeout: 5) { |http| http.get(uri.request_uri) }
+    raise "Guide unavailable" unless response.is_a?(Net::HTTPOK)
+
+    response.body.force_encoding("UTF-8")
+  end
+  template ? render_guide(template, values) : "Guide temporarily unavailable."
 end

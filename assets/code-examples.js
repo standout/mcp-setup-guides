@@ -3,7 +3,6 @@
   const tablist = section.querySelector(".example-tabs");
   const tabs = [...section.querySelectorAll("[data-example-tab]")];
   const panels = [...section.querySelectorAll("[data-example-panel]")];
-  const status = section.querySelector(".example-status");
 
   tablist.setAttribute("role", "tablist");
   tabs.forEach((tab, index) => {
@@ -11,7 +10,6 @@
     tab.setAttribute("aria-controls", panels[index].id);
     panels[index].setAttribute("role", "tabpanel");
     panels[index].setAttribute("aria-labelledby", tab.id);
-    panels[index].querySelector("[data-example-copy]").hidden = false;
   });
   function activate(index, focus = false) {
     tabs.forEach((tab, i) => {
@@ -19,7 +17,7 @@
       tab.tabIndex = i === index ? 0 : -1;
       panels[i].hidden = i !== index;
     });
-    status.textContent = "";
+
     if (focus) tabs[index].focus();
   }
   tabs.forEach((tab, i) => {
@@ -37,19 +35,24 @@
     });
   });
   section.querySelectorAll("[data-example-copy]").forEach(button => {
+    button.hidden = false;
+    const label = button.textContent;
+    let timer;
     button.addEventListener("click", async () => {
-      const code = button.closest("[data-example-panel]").querySelector("code");
+      const code = button.closest(".example-block").querySelector("code");
       try {
         await navigator.clipboard.writeText(code.textContent);
-        status.textContent = "Code copied.";
+        button.textContent = "Copied!";
       } catch {
         const selection = window.getSelection();
         const range = document.createRange();
         range.selectNodeContents(code);
         selection.removeAllRanges();
         selection.addRange(range);
-        status.textContent = "Code selected. Use your device's copy command.";
+        button.textContent = "Selected — copy manually";
       }
+      clearTimeout(timer);
+      timer = setTimeout(() => { button.textContent = label; }, 2000);
     });
   });
   activate(0);

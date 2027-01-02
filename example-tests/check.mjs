@@ -21,10 +21,30 @@ for (const invalid of ["javascript:alert(1)", "http://example.com", "https://use
 }
 fixtures.push([fixtures[0][0], { ...values, product_name: "Example\nnew line" }]);
 
+// Seconds since startup, simulated response (null = offline), expected template.
+const first = "# First {{mcp_url}}";
+const next = "# Updated {{mcp_url}}";
+const cases = [
+  [0, null, null], [59, first, null], [60, first, first],
+  [3659, next, first], [3660, null, first], [3719, next, first],
+  [3720, "<html>Error</html>", first], [3780, next, next],
+  [7380, first, first]
+];
+
 const language = process.argv[2];
 let result;
 if (language === "node") {
-  const { renderGuide } = await import("../examples/guide.mjs");
+  const { renderGuide, guideCache } = await import("../examples/guide.mjs");
+  let time, source;
+  const get = guideCache(async () => {
+    if (source === null) throw Error("Offline");
+    return source;
+  }, () => time);
+  for (const [second, response, expected] of cases) {
+    time = second * 1000;
+    source = response;
+    assert.equal((await get()) ?? null, expected);
+  }
   result = fixtures.map(([template, values]) => {
     try { return renderGuide(template, values); } catch { return null; }
   });
@@ -34,7 +54,10 @@ if (language === "node") {
     ruby: ["ruby", "example-tests/check.rb"],
     rust: [process.env.EXAMPLE_RUST_BINARY || "target/debug/check-guide"]
   }[language];
-  const run = spawnSync(command, args, { input: JSON.stringify(fixtures), encoding: "utf8", maxBuffer: 2 * 1024 * 1024 });
+  const run = spawnSync(command, args, {
+    input: JSON.stringify(fixtures), encoding: "utf8", maxBuffer: 2 * 1024 * 1024,
+    env: { ...process.env, CACHE_CASES: JSON.stringify(cases) }
+  });
   assert.equal(run.status, 0, run.stderr || run.error?.message);
   result = JSON.parse(run.stdout);
 }
@@ -55,4 +78,4 @@ for (let i = 0; i < validCount; i++) {
   }
 }
 assert.deepEqual(result.slice(validCount), Array(fixtures.length - validCount).fill(null));
-console.log(`${language}: ${validCount} templates and ${fixtures.length - validCount} invalid configurations passed`);
+console.log(`${language}: ${validCount} templates and ${fixtures.length - validCount} invalid configurations, ${cases.length} cache checks passed`);

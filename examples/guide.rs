@@ -1,8 +1,6 @@
-// cargo add pulldown-cmark regex serde_json url ammonia
-// cargo add reqwest --features blocking
 use pulldown_cmark::{html, CodeBlockKind, Event, Parser, Tag, TagEnd, TextMergeStream};
 use regex::Regex;
-use std::{collections::HashMap, error::Error, time::Duration};
+use std::{collections::HashMap, error::Error, sync::{LazyLock, Mutex}, time::{Duration, Instant}};
 use url::Url;
 
 const TEMPLATE_URL: &str = "https://standout.github.io/mcp-setup-guides/v1/en/cursor.md";
@@ -57,20 +55,43 @@ pub fn render_guide(template: &str, values: &HashMap<&str, &str>) -> Result<Stri
     Ok(ammonia::clean(&output))
 }
 
-fn main() -> Result<(), Box<dyn Error>> {
-    // Fetch on the server; cache a successful template before rendering.
+fn download() -> Result<String, Box<dyn Error>> {
     let response = reqwest::blocking::Client::builder()
         .timeout(Duration::from_secs(5))
         .redirect(reqwest::redirect::Policy::none())
         .build()?.get(TEMPLATE_URL).send()?;
     if response.status() != reqwest::StatusCode::OK { return Err("Guide unavailable".into()); }
-    let template = response.text()?;
-    let values = HashMap::from([
-        ("product_name", "Example MCP"),
-        ("service_name", "Example"),
-        ("app_url", "https://example.com/account"),
-        ("mcp_url", "https://example.com/mcp"),
-    ]);
-    println!("{}", render_guide(&template, &values)?);
-    Ok(())
+    Ok(String::from_utf8(response.bytes()?.to_vec())?)
+}
+
+#[derive(Default)]
+pub struct GuideCache {
+    template: Option<String>,
+    retry_at: Option<Instant>,
+}
+
+impl GuideCache {
+    pub fn get(&mut self, now: impl Fn() -> Instant,
+               load: impl FnOnce() -> Result<String, Box<dyn Error>>) -> Option<String> {
+        if self.retry_at.is_none_or(|deadline| now() >= deadline) {
+            let delay = match load() {
+                Ok(text) if text.starts_with("# ") && text.contains("{{mcp_url}}") => {
+                    self.template = Some(text);
+                    3600
+                }
+                _ => 60,
+            };
+            self.retry_at = Some(now() + Duration::from_secs(delay));
+        }
+        self.template.clone()
+    }
+}
+
+pub fn fetch_guide(values: &HashMap<&str, &str>) -> Result<String, Box<dyn Error>> {
+    static CACHE: LazyLock<Mutex<GuideCache>> = LazyLock::new(Default::default);
+    let template = CACHE.lock().map_err(|_| "Cache unavailable")?.get(Instant::now, download);
+    match template {
+        Some(text) => render_guide(&text, values),
+        None => Ok("Guide temporarily unavailable.".into()),
+    }
 }

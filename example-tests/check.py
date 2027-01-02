@@ -11,3 +11,14 @@ for template, values in fixture:
     except (ValueError, KeyError):
         result.append(None)
 print(json.dumps(result))
+
+import os
+from guide import GuideCache
+
+cache = GuideCache()
+for second, source, expected in json.loads(os.environ["CACHE_CASES"]):
+    def load():
+        if source is None:
+            raise ValueError("Offline")
+        return source
+    assert cache.get(load, lambda: second) == expected, second

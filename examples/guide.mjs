@@ -1,8 +1,6 @@
-// Node.js 26+: npm install markdown-it jsdom dompurify
 import MarkdownIt from "markdown-it";
 import { JSDOM } from "jsdom";
 import createDOMPurify from "dompurify";
-import { pathToFileURL } from "node:url";
 
 const templateUrl = "https://standout.github.io/mcp-setup-guides/v1/en/cursor.md";
 const marker = /\{\{(product_name|service_name|app_url|mcp_url)\}\}/g;
@@ -40,16 +38,40 @@ export function renderGuide(template, values) {
   return clean;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  // Fetch on the server; cache a successful template before rendering.
+async function download() {
   const response = await fetch(templateUrl, {
     redirect: "error", signal: AbortSignal.timeout(5000)
   });
-  if (!response.ok) throw Error("Guide unavailable");
-  console.log(renderGuide(await response.text(), {
-    product_name: "Example MCP",
-    service_name: "Example",
-    app_url: "https://example.com/account",
-    mcp_url: "https://example.com/mcp"
-  }));
+  if (response.status !== 200) throw Error("Guide unavailable");
+  return new TextDecoder("utf-8", { fatal: true }).decode(await response.arrayBuffer());
+}
+
+export function guideCache(load, now = () => performance.now()) {
+  let template, pending, retryAt = 0;
+  async function refresh() {
+    try {
+      const text = await load();
+      if (!text.startsWith("# ") || !text.includes("{{mcp_url}}")) {
+        throw Error("Invalid guide");
+      }
+      template = text;
+      retryAt = now() + 3_600_000;
+    } catch {
+      retryAt = now() + 60_000;
+    }
+  }
+  return async () => {
+    if (now() >= retryAt) {
+      pending ??= refresh().finally(() => { pending = undefined; });
+      await pending;
+    }
+    return template;
+  };
+}
+
+const cachedGuide = guideCache(download);
+
+export async function fetchGuide(values) {
+  const template = await cachedGuide();
+  return template ? renderGuide(template, values) : "Guide temporarily unavailable.";
 }

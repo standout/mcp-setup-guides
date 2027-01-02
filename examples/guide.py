@@ -1,4 +1,5 @@
-# Python 3.10+: pip install requests markdown-it-py beautifulsoup4 nh3
+from threading import Lock
+from time import monotonic
 import json
 import re
 from urllib.parse import urlsplit
@@ -40,14 +41,37 @@ def render_guide(template, values):
     return nh3.clean(str(soup), attributes={"a": {"href", "title"}, "code": {"class"}})
 
 
-if __name__ == "__main__":
-    # Fetch on the server; cache a successful template before rendering.
+def download():
     response = requests.get(TEMPLATE_URL, timeout=5, allow_redirects=False)
     if response.status_code != 200:
-        raise RuntimeError("Guide unavailable")
-    print(render_guide(response.content.decode("utf-8"), {
-        "product_name": "Example MCP",
-        "service_name": "Example",
-        "app_url": "https://example.com/account",
-        "mcp_url": "https://example.com/mcp",
-    }))
+        raise ValueError("Guide unavailable")
+    return response.content.decode("utf-8")
+
+
+class GuideCache:
+    def __init__(self):
+        self.lock = Lock()
+        self.template = None
+        self.retry_at = 0
+
+    def get(self, load, now=monotonic):
+        with self.lock:
+            if now() >= self.retry_at:
+                try:
+                    text = load()
+                    if not text.startswith("# ") or "{{mcp_url}}" not in text:
+                        raise ValueError("Invalid guide")
+                except (requests.RequestException, ValueError):
+                    self.retry_at = now() + 60
+                else:
+                    self.template = text
+                    self.retry_at = now() + 3600
+            return self.template
+
+
+cache = GuideCache()
+
+
+def fetch_guide(values):
+    template = cache.get(download)
+    return render_guide(template, values) if template else "Guide temporarily unavailable."

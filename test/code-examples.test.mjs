@@ -8,7 +8,7 @@ const script = await readFile(new URL("../dist/assets/code-examples.js", import.
 const languageFiles = ["guide.rb", "guide.py", "guide.mjs", "guide.rs"];
 const load = () => new JSDOM(page, { runScripts: "outside-only", url: "https://example.github.io/index.html" });
 
-test("Index code examples match the runnable sources, with local assets and no-script access", async () => {
+test("Index code examples match the reusable sources, with local assets and no-script access", async () => {
   const { document } = load().window;
   const section = document.querySelector("#embed-guides");
   assert.ok(section.querySelector("h2").textContent.includes("your own app"));
@@ -16,14 +16,22 @@ test("Index code examples match the runnable sources, with local assets and no-s
   assert.ok(document.querySelector("script[src='assets/code-examples.js'][defer]"));
   assert.equal(document.querySelector(".example-tabs").hidden, true);
   const panels = [...section.querySelectorAll("[data-example-panel]")];
-  assert.equal(panels.length, 4);
+  assert.equal(panels.length, 5);
+  const prompt = panels.shift();
+  assert.equal(prompt.id, "example-prompt");
+  assert.equal(prompt.querySelector("code").textContent,
+    await readFile(new URL("../examples/prompt.txt", import.meta.url), "utf8"));
   for (const [index, panel] of panels.entries()) {
     assert.equal(panel.hidden, false);
-    assert.equal(panel.querySelector("code").textContent,
+    const [terminal, code] = panel.querySelectorAll("pre code");
+    assert.ok(terminal.querySelector(".hljs-built_in"));
+    assert.ok(code.querySelector("span"));
+    assert.doesNotMatch(panel.textContent, /guide\.(rb|mjs|py|rs)|main\.rs/);
+    assert.equal(code.textContent,
       await readFile(new URL("../examples/" + languageFiles[index], import.meta.url), "utf8"));
     assert.equal(panel.querySelector("button").hidden, true);
   }
-  assert.ok(section.querySelectorAll("pre[tabindex='0']").length === 4);
+  assert.ok(section.querySelectorAll("pre[tabindex='0']").length === 9);
 });
 
 test("Tab selection, keyboard navigation and copy operate on the selected source", async () => {
@@ -50,14 +58,21 @@ test("Tab selection, keyboard navigation and copy operate on the selected source
   selected(2);
   assert.equal(document.activeElement, tabs[2]);
   tabs[2].dispatchEvent(new window.KeyboardEvent("keydown", { key: "End" }));
-  selected(3);
-  tabs[3].dispatchEvent(new window.KeyboardEvent("keydown", { key: "ArrowRight" }));
+  selected(4);
+  tabs[4].dispatchEvent(new window.KeyboardEvent("keydown", { key: "ArrowRight" }));
   selected(0);
   tabs[0].dispatchEvent(new window.KeyboardEvent("keydown", { key: "Home" }));
   selected(0);
-  panels[0].querySelector("button").click();
-  await new Promise(resolve => setImmediate(resolve));
-  assert.equal(copied, panels[0].querySelector("code").textContent);
-  assert.equal(document.querySelector(".example-status").textContent, "Code copied.");
+  for (const [index, panel] of panels.entries()) {
+    tabs[index].click();
+    for (const block of panel.querySelectorAll(".example-block")) {
+      const button = block.querySelector("button");
+      assert.equal(button.hidden, false);
+      button.click();
+      await new Promise(resolve => setImmediate(resolve));
+      assert.equal(copied, block.querySelector("code").textContent);
+      assert.equal(button.textContent, "Copied!");
+    }
+  }
   window.close();
 });

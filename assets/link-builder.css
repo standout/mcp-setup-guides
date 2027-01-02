@@ -1,0 +1,70 @@
+.link-panel {
+  background: var(--shell);
+  border: 1px solid var(--border);
+  border-radius: .8rem;
+  padding: clamp(1rem, 3vw, 1.6rem);
+  margin-block: 2rem;
+}
+.link-panel h2 { margin-top: 0; }
+.link-note { font-size: .9rem; }
+.link-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1rem;
+}
+.link-panel label { display: block; font-weight: 600; }
+.link-panel input, .link-panel select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin-top: .25rem;
+  padding: .5rem .65rem;
+  border: 1px solid var(--border);
+  border-radius: .4rem;
+  font: inherit;
+  font-weight: 400;
+  font-size: 1rem;
+  color: var(--ink);
+  background: var(--canvas);
+}
+.link-panel :is(input, select, button):focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.link-result { margin-top: 1.25rem; }
+.link-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; margin-top: .8rem; }
+.link-actions button {
+  min-height: 44px;
+  padding: .55rem 1rem;
+  background: var(--aubergine);
+  color: white;
+  border: 1px solid var(--aubergine);
+  border-radius: .4rem;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.link-actions button:disabled { opacity: .6; cursor: default; }
+.link-actions a:not([href]) { display: none; }
+#link-status { margin: .5rem 0 0; }
+#link-status:empty { margin: 0; }
+.client-list { list-style: none; padding: 0; display: grid; gap: .7rem; }
+.client-list li { margin: 0; }
+.client-list a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem;
+  padding: .8rem 1rem;
+  min-height: 44px;
+  background: var(--shell);
+  border: 1px solid var(--border);
+  border-radius: .5rem;
+  color: var(--ink);
+  font-weight: 600;
+}
+.client-list a:hover { border-color: var(--link); color: var(--link); }
+@media (prefers-color-scheme: dark) {
+  .link-actions button { background: var(--rose); color: #3e282a; border-color: var(--rose); }
+}

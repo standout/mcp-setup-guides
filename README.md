@@ -8,6 +8,7 @@ Base URL: https://standout.github.io/mcp-setup-guides/
 
 - Markdown: `v1/{locale}/{provider}.md` (raw UTF-8 template supplied as a static file).
 - HTML: `v1/{locale}/{provider}.html` (static page, optionally personalized with query parameters).
+- Product setup page: `v1/{locale}/index.html` (the same four query parameters; users choose their preferred AI client).
 - Locales: `en`, `sv`.
 - Providers: `chatgpt`, `claude`, `copilot`, `cursor`, `grok` (Copilot means Microsoft 365 Copilot, not GitHub Copilot).
 
@@ -20,7 +21,7 @@ The four exact placeholders and matching HTML query keys are:
 | `{{app_url}}` | `app_url` | https://example.com/account |
 | `{{mcp_url}}` | `mcp_url` | https://example.com/mcp |
 
-For example, construct a branded link using JavaScript:
+Use the [link builder](https://standout.github.io/mcp-setup-guides/index.html) to generate a direct guide link or a product setup page. For example, construct a branded link using JavaScript:
 
 ```js
 const guide = new URL("https://standout.github.io/mcp-setup-guides/v1/sv/claude.html");

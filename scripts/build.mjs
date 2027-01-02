@@ -12,9 +12,6 @@ await mkdir(new URL("assets/", output), { recursive: true });
 for (const filename of ["guide.js", "guide.css", "outfit-latin-variable.woff2", "standout-logo-color.svg", "standout-logo-white.svg", "github-mark.svg", "OFL-Outfit.txt", "LICENSE-Octicons.txt"]) {
   await copyFile(new URL("../assets/" + filename, import.meta.url), new URL("assets/" + filename, output));
 }
-for (const filename of ["link-builder.js", "link-builder.css"]) {
-  await copyFile(new URL("../assets/" + filename, import.meta.url), new URL("assets/" + filename, output));
-}
 const repo = "https://github.com/standout/mcp-setup-guides";
 const footer = (lang, prefix, provider) => {
   const sv = lang === "sv";
@@ -60,6 +57,9 @@ const shell = (lang, title, body, prefix, provider = null, script = true, linkPa
 </body>
 </html>
 `.replace(/^[ \t]+$/gm, "");
+for (const filename of ["link-builder.js", "link-builder.css"]) {
+  await copyFile(new URL("../assets/" + filename, import.meta.url), new URL("assets/" + filename, output));
+}
 const index = [];
 for (const locale of locales) {
   const dir = new URL("v1/" + locale + "/", output);
